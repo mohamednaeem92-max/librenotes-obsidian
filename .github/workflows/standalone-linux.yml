@@ -1,0 +1,75 @@
+# LibreNotes Standalone (Linux) — verify the plugin, then build + package
+# the standalone Electron app as AppImage and .deb.
+#
+# Triggers:
+# - pushes to `standalone-linux` that touch app/linux (or this workflow)
+# - manual runs (workflow_dispatch)
+# - standalone-v* tags -> also publishes a GitHub Release with the artifacts
+name: Standalone Linux
+
+on:
+  push:
+    branches: [standalone-linux]
+    tags: ["standalone-v*"]
+    paths:
+      - "app/linux/**"
+      - ".github/workflows/standalone-linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build AppImage + deb
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out fork
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            app/linux/package-lock.json
+
+      - name: Verify upstream plugin still builds and tests green
+        run: |
+          npm ci
+          npm run verify
+
+      - name: Install standalone app dependencies
+        working-directory: app/linux
+        run: npm ci
+
+      - name: Typecheck and build standalone app
+        working-directory: app/linux
+        run: |
+          npm run typecheck
+          npm run build
+
+      - name: Package AppImage and deb
+        working-directory: app/linux
+        run: ./node_modules/.bin/electron-builder --linux AppImage deb
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: librenotes-standalone-linux
+          path: |
+            app/linux/release/*.AppImage
+            app/linux/release/*.deb
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (standalone tags only)
+        if: startsWith(github.ref, 'refs/tags/standalone-')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            app/linux/release/*.AppImage
+            app/linux/release/*.deb

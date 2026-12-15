@@ -1,0 +1,57 @@
+{
+  "name": "librenotes-standalone",
+  "version": "0.1.0",
+  "description": "LibreNotes standalone desktop app for Linux — no Obsidian required. GPL-3.0-or-later.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/mohamednaeem92-max/librenotes-obsidian",
+  "author": {
+    "name": "mohamednaeem92-max",
+    "email": "mohamednaeem92-max@users.noreply.github.com"
+  },
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build:renderer": "vite build",
+    "build:main": "esbuild electron/main.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist/main.cjs",
+    "build:preload": "esbuild electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist/preload.cjs",
+    "build": "npm run build:main && npm run build:preload && npm run build:renderer",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.main.json --noEmit",
+    "dist": "npm run build && electron-builder --linux AppImage deb",
+    "dist:dir": "npm run build && electron-builder --linux dir"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^4.2.67"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  },
+  "build": {
+    "appId": "com.github.mohamednaeem92max.librenotes",
+    "productName": "LibreNotes",
+    "copyright": "Copyright © 2026 Barış Bayraktar & LibreNotes Contributors. GPL-3.0-or-later.",
+    "files": [
+      "dist/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "asar": false,
+    "electronDist": "node_modules/electron/dist",
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "description": "Libre, local-first handwritten notebook (standalone Linux build of LibreNotes). Opens the same open file format as the Obsidian plugin."
+    },
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}"
+  }
+}

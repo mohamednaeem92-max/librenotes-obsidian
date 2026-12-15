@@ -245,6 +245,20 @@ LibreNotes for Obsidian remains free/libre software: its source code is public, 
 
 ---
 
+## Standalone Linux app (this fork)
+
+This fork (`mohamednaeem92-max/librenotes-obsidian`, branch `standalone-linux`)
+adds an experimental **standalone Linux build** under [`app/linux/`](app/linux/README.md):
+an Electron app that runs LibreNotes notebooks **without Obsidian**, reusing
+the plugin's core engines and open file format unchanged — notebooks created
+in either app open in the other. It builds to AppImage + .deb via GitHub
+Actions (`standalone-v*` tags publish releases). See
+[`app/linux/README.md`](app/linux/README.md) for build instructions, feature
+status (MVP), and the deferred-items list. The Obsidian plugin above remains
+the canonical upstream project.
+
+---
+
 ## License
 
 GNU General Public License v3.0 or later (`GPL-3.0-or-later`). See [LICENSE](LICENSE).
