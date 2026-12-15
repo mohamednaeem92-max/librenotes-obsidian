@@ -126,12 +126,26 @@ export async function installAndroidBridgeIfNeeded(): Promise<boolean> {
     return normalized ? `${ROOT_PREFIX}/${normalized}` : ROOT_PREFIX;
   };
 
+  // Capacitor's Android mkdir(recursive) rejects with "Directory exists"
+  // when any segment already exists (unlike Node/InMemory adapters, whose
+  // mkdir is idempotent and which NotebookStore relies on). Treat an
+  // existing directory as success.
+  const safeMkdir = async (rel: string): Promise<void> => {
+    try {
+      await Filesystem.mkdir({ path: phys(rel), directory: DATA, recursive: true });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (!/exist/i.test(message)) throw err;
+      const info = await Filesystem.stat({ path: phys(rel), directory: DATA }).catch(() => null);
+      if (!info || info.type !== "directory") throw err;
+    }
+  };
+
   const ensureParent = async (rel: string): Promise<void> => {
     const normalized = normalizeRelPath(rel);
     const slash = normalized.lastIndexOf("/");
     if (slash <= 0) return;
-    const parent = normalized.slice(0, slash);
-    await Filesystem.mkdir({ path: phys(parent), directory: DATA, recursive: true });
+    await safeMkdir(normalized.slice(0, slash));
   };
 
   const bridge: LibrenotesBridge = {
@@ -159,7 +173,7 @@ export async function installAndroidBridgeIfNeeded(): Promise<boolean> {
         // Fall through to the internal-storage copy.
       }
       const rel = `LibreNotes-Exports/${safeName}`;
-      await Filesystem.mkdir({ path: phys("LibreNotes-Exports"), directory: DATA, recursive: true });
+      await safeMkdir("LibreNotes-Exports");
       await Filesystem.writeFile({
         path: phys(rel),
         directory: DATA,
@@ -211,7 +225,7 @@ export async function installAndroidBridgeIfNeeded(): Promise<boolean> {
         });
       },
       mkdir: async (p) => {
-        await Filesystem.mkdir({ path: phys(p), directory: DATA, recursive: true });
+        await safeMkdir(p);
       },
       remove: async (p) => {
         await Filesystem.deleteFile({ path: phys(p), directory: DATA });

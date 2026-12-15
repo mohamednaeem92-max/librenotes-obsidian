@@ -389,3 +389,43 @@ input[type="color"] {
 .hidden {
   display: none !important;
 }
+
+/* ---------- Narrow screens (phones in portrait, e.g. Galaxy Note 9) ---------- */
+
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .data-root {
+    order: 3;
+    flex: 1 1 100%;
+    text-align: left;
+  }
+
+  .layout {
+    flex-direction: column;
+  }
+
+  .library {
+    width: 100%;
+    flex: 0 0 auto;
+    max-height: 190px;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .notebook-list {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .nb-item {
+    min-width: 170px;
+  }
+
+  .canvas-wrap {
+    min-height: 120px;
+  }
+}

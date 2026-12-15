@@ -50,13 +50,14 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # NOTE: packages are requested explicitly — setup-android's default
+      # package list includes the since-removed legacy `tools` package,
+      # which makes sdkmanager fail on current cmdline-tools.
       - name: Set up Android SDK (platform 34)
         uses: android-actions/setup-android@v3
         with:
+          packages: "platforms;android-34 build-tools;34.0.0 platform-tools"
           log-options: "--verbose"
-
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
       - name: Verify upstream plugin still builds and tests green
         run: |
