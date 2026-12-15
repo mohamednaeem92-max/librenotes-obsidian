@@ -1,0 +1,30 @@
+{
+  "name": "librenotes-android",
+  "version": "0.1.0",
+  "description": "LibreNotes standalone Android app (Capacitor/WebView shell over the shared renderer). GPL-3.0-or-later.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/mohamednaeem92-max/librenotes-obsidian",
+  "author": {
+    "name": "mohamednaeem92-max",
+    "email": "mohamednaeem92-max@users.noreply.github.com"
+  },
+  "scripts": {
+    "build:web": "npm --prefix ../linux run build:renderer",
+    "sync": "npm run build:web && cap sync android",
+    "open": "cap open android",
+    "apk:debug": "npm run sync && cd android && ./gradlew assembleDebug",
+    "apk": "npm run sync && cd android && ./gradlew assembleRelease",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.2"
+  }
+}

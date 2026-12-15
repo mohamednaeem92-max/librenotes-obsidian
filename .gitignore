@@ -6,3 +6,5 @@ coverage/
 .obsidian/
 *.map
 app/linux/release/
+*.keystore
+keystore.properties

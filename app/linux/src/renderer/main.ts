@@ -36,6 +36,7 @@ import {
 import type { BrushType, PointerInputKind, Stroke, StrokeStyle } from "../../../../src/types/ink";
 import { joinVaultPath } from "../../../../src/utils/sanitize";
 import { setupPdfJs } from "./pdfSetup";
+import { installAndroidBridgeIfNeeded, isCapacitorNative } from "./androidBridge";
 import { IpcFileSystemAdapter } from "./ipcFsAdapter";
 import type { MenuAction } from "../../electron/api";
 import "./styles.css";
@@ -177,7 +178,12 @@ class StandaloneApp {
     const topbar = h(
       "header",
       { class: "topbar" },
-      h("div", { class: "brand" }, "LibreNotes", h("span", { class: "brand-sub" }, "Standalone · Linux")),
+      h(
+        "div",
+        { class: "brand" },
+        "LibreNotes",
+        h("span", { class: "brand-sub" }, isCapacitorNative() ? "Standalone · Android" : "Standalone · Linux"),
+      ),
       this.dataRootLabel,
       changeFolderBtn,
       newNotebookBtn,
@@ -1274,9 +1280,12 @@ class StandaloneApp {
   }
 
   async init(): Promise<void> {
+    // Electron provides window.librenotes via preload; under Capacitor
+    // (Android) install the equivalent bridge over app-private storage.
+    await installAndroidBridgeIfNeeded().catch(() => undefined);
     if (!window.librenotes) {
       document.body.replaceChildren(
-        h("div", { style: "padding:24px" }, "LibreNotes Standalone must run inside its Electron app (npm start), not in a plain browser."),
+        h("div", { style: "padding:24px" }, "LibreNotes Standalone must run inside its Electron or Android app, not in a plain browser."),
       );
       return;
     }

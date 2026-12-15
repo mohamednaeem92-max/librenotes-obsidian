@@ -104,13 +104,18 @@ filesystem IPC call is confined to the data root in the main process
 `tests/standalone-nodefs.test.ts` at the repo root, which also round-trips a
 notebook through a real folder in the plugin's exact on-disk format).
 
-## Android (later phase, not in this build)
+## Android
 
-The renderer is plain web technology, so a future Android build can reuse it
-inside a Capacitor/WebView shell with an Android-storage adapter, built via
-CI (JDK 17 + Android SDK are not needed on this Linux-only machine). Stylus
-behavior already benefits from the upstream engine work — note the upstream
-README's known Android WebView S Pen long-press limitation applies there too.
+Implemented: the same renderer runs inside a Capacitor Android shell in
+[`../android/`](../android/README.md), producing a signed sideload APK
+(Galaxy Note 9 / tablets; minSdk 22, targetSdk 34) via
+`.github/workflows/standalone-android.yml` (`android-v*` tags publish
+releases). On Android the `window.librenotes` bridge is provided by
+`src/renderer/androidBridge.ts` over app-private storage instead of
+Electron IPC. Storage Access Framework vault-folder picking is a follow-up
+(see the Android README). Stylus behavior benefits from the upstream engine
+work — note the upstream README's known Android WebView S Pen long-press
+limitation applies there too.
 
 ## License
 
