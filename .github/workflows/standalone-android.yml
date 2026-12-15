@@ -45,7 +45,7 @@ jobs:
             app/android/package-lock.json
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -57,7 +57,6 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           packages: "platforms;android-34 build-tools;34.0.0 platform-tools"
-          log-options: "--verbose"
 
       - name: Verify upstream plugin still builds and tests green
         run: |
